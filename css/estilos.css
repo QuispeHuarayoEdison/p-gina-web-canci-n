@@ -1,0 +1,84 @@
+body {
+    margin: 0; padding: 0; background-color: #020206;
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    height: 100vh; display: flex; flex-direction: column;
+    justify-content: center; align-items: center; color: white; overflow: hidden;
+}
+
+/* El lienzo del espacio ocupa el 100% de la pantalla por detrás de todo */
+#space-canvas {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 1;
+}
+
+/* Caja de Control Estilo Cristal Esmerilado Premium (Glassmorphism) */
+.player-card {
+    position: relative; 
+    z-index: 10; /* Puesto por delante de los planetas y cometas */
+    background: rgba(10, 10, 25, 0.75);
+    backdrop-filter: blur(25px); 
+    -webkit-backdrop-filter: blur(25px);
+    border: 1px solid rgba(255, 255, 255, 0.1); 
+    padding: 35px; 
+    border-radius: 28px; 
+    text-align: center;
+    width: 85%; 
+    max-width: 480px;
+    box-shadow: 0 30px 60px rgba(0,0,0,0.7), 0 0 50px rgba(0, 240, 255, 0.1);
+}
+
+h1 { 
+    font-size: 2.4em; 
+    margin: 0 0 5px; 
+    background: linear-gradient(45deg, #00f0ff, #ff007f); 
+    -webkit-background-clip: text; 
+    -webkit-text-fill-color: transparent; 
+    font-weight: 800; 
+}
+
+h2 { 
+    font-size: 1.05em; 
+    color: #6a6a8a; 
+    margin: 0 0 25px; 
+    letter-spacing: 2px; 
+    text-transform: uppercase; 
+}
+
+/* El contenedor del texto de la canción */
+.lyrics-viewport {
+    height: 90px; 
+    display: flex; 
+    justify-content: center; 
+    align-items: center;
+    margin-bottom: 20px; 
+    background: rgba(0, 0, 0, 0.6); 
+    border-radius: 16px; 
+    padding: 10px;
+    border: 1px solid rgba(0, 240, 255, 0.15);
+}
+
+.lyric-text {
+    font-size: 1.45em; 
+    font-weight: 700; 
+    color: #ffffff; 
+    opacity: 0;
+    transform: translateY(10px); 
+    transition: all 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.lyric-text.active {
+    opacity: 1; 
+    transform: translateY(0); 
+    color: #00f0ff;
+    text-shadow: 0 0 15px rgba(0, 240, 255, 0.8);
+}
+
+audio { 
+    width: 100%; 
+    border-radius: 50px; 
+    outline: none; 
+}

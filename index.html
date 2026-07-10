@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Payphone - Cosmic Space Edition</title>
+    <link rel="stylesheet" href="css/estilos.css">
+</head>
+<body>
+
+    <!-- Canvas para el Espacio Profundo, Galaxias, Planetas y Cometas -->
+    <canvas id="space-canvas"></canvas>
+
+    <!-- Interfaz Premium del Reproductor Flotante -->
+    <div class="player-card">
+        <h1>🎶 Payphone ❤️</h1>
+        <h2>Maroon 5 (Edi)</h2>
+        
+        <div class="lyrics-viewport">
+            <div class="lyric-text" id="lyric-display">Presiona Play para iniciar</div>
+        </div>
+
+        <audio id="track" controls>
+            <source src="assets/payphone.mp3" type="audio/mpeg">
+        </audio>
+    </div>
+
+    <!-- Carga del archivo JavaScript rítmico -->
+    <script src="js/motor.js"></script>
+
+    <!-- Motor Gráfico del Universo Animado e Interactuable -->
+    <script>
+        const canvas = document.getElementById('space-canvas');
+        const ctx = canvas.getContext('2d');
+
+        function resize() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            generateStars(); // Re-calcula la posición de las estrellas al cambiar el tamaño de ventana
+        }
+        window.addEventListener('resize', resize);
+
+        // --- SISTEMA DE CONTROL DE MOUSE ---
+        let mouse = { x: -1000, y: -1000, isDown: false, draggedPlanet: null };
+
+        window.addEventListener('mousemove', (e) => {
+            mouse.x = e.clientX;
+            mouse.y = e.clientY;
+        });
+
+        window.addEventListener('mousedown', () => {
+            mouse.isDown = true;
+            planets.forEach(p => {
+                let dx = mouse.x - p.x;
+                let dy = mouse.y - p.y;
+                if (Math.sqrt(dx*dx + dy*dy) < p.radius + 10) {
+                    mouse.draggedPlanet = p;
+                }
+            });
+        });
+
+        window.addEventListener('mouseup', () => {
+            mouse.isDown = false;
+            mouse.draggedPlanet = null;
+        });
+
+        // --- 1. GENERADOR DE 250 ESTRELLAS PEQUEÑAS ---
+        const stars = [];
+        function generateStars() {
+            stars.length = 0;
+            for (let i = 0; i < 250; i++) {
+                stars.push({
+                    x: Math.random() * window.innerWidth,
+                    y: Math.random() * window.innerHeight,
+                    size: Math.random() * 1.5,
+                    brightness: Math.random(),
+                    speed: 0.01 + Math.random() * 0.02
+                });
+            }
+        }
+
+        // --- 2. CONFIGURACIÓN DE GALAXIAS ESPIRALES ---
+        const galaxies = [
+            { x: window.innerWidth * 0.15, y: window.innerHeight * 0.75, size: 95, angle: 0, speed: 0.0015, color: '#ff00aa' },
+            { x: window.innerWidth * 0.85, y: window.innerHeight * 0.20, size: 125, angle: 2, speed: -0.001, color: '#00f0ff' }
+        ];
+
+        // --- 3. CONFIGURACIÓN DE LOS 6 PLANETAS INTERACTIVOS ---
+        const planets = [
+            { x: window.innerWidth * 0.12, y: window.innerHeight * 0.22, radius: 40, baseRadius: 40, color: '#ff007f', ring: true, angle: 0, speed: 0.002 },
+            { x: window.innerWidth * 0.88, y: window.innerHeight * 0.25, radius: 55, baseRadius: 55, color: '#00f0ff', ring: false, angle: 1, speed: -0.0015 },
+            { x: window.innerWidth * 0.82, y: window.innerHeight * 0.75, radius: 30, baseRadius: 30, color: '#ffaa00', ring: true, angle: 2, speed: 0.003 },
+            { x: window.innerWidth * 0.25, y: window.innerHeight * 0.85, radius: 45, baseRadius: 45, color: '#9d4edd', ring: false, angle: 3, speed: -0.001 },
+            { x: window.innerWidth * 0.50, y: window.innerHeight * 0.15, radius: 25, baseRadius: 25, color: '#00ff66', ring: false, angle: 4, speed: 0.0025 },
+            { x: window.innerWidth * 0.08, y: window.innerHeight * 0.55, radius: 35, baseRadius: 35, color: '#ff4d00', ring: true, angle: 5, speed: -0.002 }
+        ];
+
+        // --- 4. CONFIGURACIÓN DE LA LLUVIA MASIVA DE COMETAS ---
+        const comets = [];
+        function createComet() {
+            if (comets.length < 25) { 
+                comets.push({
+                    x: Math.random() * (window.innerWidth + 200) - 100,
+                    y: -30,
+                    length: 30 + Math.random() * 60,
+                    speedX: 5 + Math.random() * 8,
+                    speedY: 6 + Math.random() * 10,
+                    color: Math.random() > 0.5 ? '#00f0ff' : '#ff007f'
+                });
+            }
+        }
+        // Frecuencia de caída de los cometas
+        setInterval(createComet, 140); 
+
+        // --- BUCLE PRINCIPAL DE ANIMACIÓN Y RENDERIZADO ---
+        function animateSpace() {
+            // Fondo limpio para evitar cualquier rastro de estela permanente
+            ctx.fillStyle = '#020207';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // A. Dibujar estrellas pequeñas parpadeantes
+            stars.forEach(s => {
+                s.brightness += s.speed;
+                if (s.brightness > 1 || s.brightness < 0.2) s.speed = -s.speed;
+                ctx.fillStyle = `rgba(255, 255, 255, ${s.brightness})`;
+                ctx.fillRect(s.x, s.y, s.size, s.size);
+            });
+
+            // B. Dibujar galaxias en espiral en segundo plano
+            galaxies.forEach(g => {
+                g.angle += g.speed;
+                ctx.save();
+                ctx.translate(g.x, g.y);
+                ctx.rotate(g.angle);
+                
+                for (let i = 0; i < 120; i++) {
+                    let r = Math.sqrt(i) * (g.size / 10);
+                    let theta = i * 0.18;
+                    let pX = r * Math.cos(theta);
+                    let pY = r * Math.sin(theta);
+                    let alpha = (1 - (r / g.size)) * 0.4;
+                    
+                    ctx.fillStyle = g.color;
+                    ctx.globalAlpha = alpha > 0 ? alpha : 0;
+                    ctx.fillRect(pX, pY, 2, 2);
+                    ctx.fillRect(-pX, -pY, 2, 2); // Segundo brazo simétrico
+                }
+                ctx.restore();
+                ctx.globalAlpha = 1.0; 
+            });
+
+            // C. Dibujar ráfagas de cometas fugaces
+            for (let i = comets.length - 1; i >= 0; i--) {
+                let c = comets[i];
+                c.x += c.speedX;
+                c.y += c.speedY;
+
+                let grad = ctx.createLinearGradient(c.x, c.y, c.x - c.length, c.y - c.length);
+                grad.addColorStop(0, c.color);
+                grad.addColorStop(1, 'transparent');
+
+                ctx.beginPath();
+                ctx.moveTo(c.x, c.y);
+                ctx.lineTo(c.x - c.length, c.y - c.length);
+                ctx.strokeStyle = grad;
+                ctx.lineWidth = 2.0;
+                ctx.stroke();
+
+                if (c.y > canvas.height + 50 || c.x > canvas.width + 50) {
+                    comets.splice(i, 1);
+                }
+            }
+
+            // D. Dibujar planetas esféricos 3D e interactivos
+            planets.forEach(p => {
+                if (mouse.draggedPlanet === p) {
+                    p.x = mouse.x;
+                    p.y = mouse.y;
+                } else {
+                    p.angle += p.speed;
+                    p.y += Math.sin(p.angle) * 0.18; // Flotación gravitacional suave
+                }
+
+                let dx = mouse.x - p.x;
+                let dy = mouse.y - p.y;
+                let distance = Math.sqrt(dx*dx + dy*dy);
+                
+                if (distance < p.radius + 10) {
+                    p.radius += (p.baseRadius * 1.2 - p.radius) * 0.1; // Hover: Expansión magnética
+                } else {
+                    p.radius += (p.baseRadius - p.radius) * 0.1;
+                }
+
+                // Brillo atmosférico neón externo
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.radius + 15, 0, Math.PI * 2);
+                ctx.fillStyle = p.color + "0d";
+                ctx.fill();
+
+                // Esfera 3D degradada con luz radial interna
+                let shadowGrad = ctx.createRadialGradient(p.x - p.radius*0.3, p.y - p.radius*0.3, p.radius*0.1, p.x, p.y, p.radius);
+                shadowGrad.addColorStop(0, '#ffffff');
+                shadowGrad.addColorStop(0.2, p.color);
+                shadowGrad.addColorStop(1, '#03030d');
+
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+                ctx.fillStyle = shadowGrad;
+                ctx.fill();
+
+                // Anillo de asteroides en perspectiva
+                if (p.ring) {
+                    ctx.save();
+                    ctx.translate(p.x, p.y);
+                    ctx.rotate(-Math.PI / 6);
+                    ctx.scale(1, 0.25);
+                    ctx.beginPath();
+                    ctx.arc(0, 0, p.radius * 1.6, 0, Math.PI * 2);
+                    ctx.strokeStyle = p.color + "99";
+                    ctx.lineWidth = 5;
+                    ctx.stroke();
+                    ctx.restore();
+                }
+            });
+
+            requestAnimationFrame(animateSpace);
+        }
+
+        // Ejecución inicial automática
+        resize();
+        generateStars();
+        animateSpace();
+    </script>
+</body>
+</html>
